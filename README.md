@@ -1,3 +1,8 @@
+> **This is a hardened fork of [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill).**
+> It removes the Stop hook the skill registered in its frontmatter (nothing runs on its own now;
+> the finish gate is run by hand) and the `install.sh` linker. Everything else is upstream's.
+> See [Fork notes](#fork-notes) for what was reviewed and what the scripts still do.
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/taste-skill-wordmark-dark.png" />
@@ -88,10 +93,37 @@ Pages built from a single brief in earlier v2 runs:
 
 The photographs are real, found in open archives and credited by the skill ([credits](examples/v2/CREDITS.md)). Watch the [launch film](https://github.com/Leonxlnx/taste-skill/releases/tag/v2.0.0).
 
+## Fork notes
+
+Reviewed at upstream commit `952435f` (tasteskill 2.5.1).
+
+Changed in this fork:
+
+- The `hooks:` block in `skills/taste-skill/SKILL.md` is removed. Upstream ran `gate.mjs` on every
+  agent stop, from the first copy found across several folders, including folders inside the
+  project being worked on.
+- `install.sh` is removed. Install with `npx skills`, the plugin commands, or by copying
+  `skills/taste-skill`.
+
+Already gone upstream, so not in this fork either: `library/sites.json` and its reference URLs,
+which older security scans flagged.
+
+What the scripts still do, all only when the agent runs them:
+
+- Start a headless Chrome, Edge or Chromium already on the machine, with a throwaway profile,
+  against the page being built (`consistency`, `gate`, `shoot`, `perf`, `effects`, `moments`,
+  `icons` and the asset checkers).
+- `scripts/photos.mjs` searches Wikimedia Commons and downloads JPEGs from
+  `upload.wikimedia.org` and `picsum.photos`. Titles and credits from Commons are third-party
+  text: treat them as data.
+- `scripts/icons.mjs` downloads icon sets at pinned versions from `cdn.jsdelivr.net`.
+- `assets/components/fx-map/bake.mjs` queries the OpenStreetMap Overpass API.
+- `ffmpeg` is called if present, for WebP output.
+
 ## Install
 
 ```bash
-npx skills add https://github.com/Leonxlnx/taste-skill --skill "design-taste-frontend"
+npx skills add https://github.com/MShwed/taste-skill --skill "design-taste-frontend"
 ```
 
 That installs the skill with the [`npx skills`](https://github.com/vercel-labs/agent-skills) CLI.
@@ -104,7 +136,7 @@ The skill runs its scripts with **Node 22+** and an installed **Chrome, Edge or 
 Run these inside Claude Code. The skill is namespaced under `taste-skill:`, so it does not collide with your other skills.
 
 ```
-/plugin marketplace add Leonxlnx/taste-skill
+/plugin marketplace add MShwed/taste-skill
 /plugin install taste-skill@taste-skill
 ```
 
@@ -116,18 +148,11 @@ Run these inside Claude Code. The skill is namespaced under `taste-skill:`, so i
 <summary>Codex plugin</summary>
 
 ```bash
-codex plugin marketplace add Leonxlnx/taste-skill
+codex plugin marketplace add MShwed/taste-skill
 codex plugin add taste-skill@taste-skill
 ```
 
 Start a new Codex session afterwards so the skill is loaded.
-
-</details>
-
-<details>
-<summary>From a clone, linked instead of copied</summary>
-
-`./install.sh` symlinks the skill into Claude Code (`--codex` for Codex, `--all-agents` for both), so a `git pull` updates it in place. On Windows (Git Bash) it makes a real link, or a directory junction when symlinks are not allowed, and it reports an older copied folder instead of skipping it silently.
 
 </details>
 
@@ -156,7 +181,7 @@ Everything is a plain Node 22+ script in the skill folder; none installs anythin
 | `scripts/photos.mjs` | Deals vetted photographs by trade, enforces image weight and writes the one footer credit line. |
 | `scripts/icons.mjs` | Resolves real brand and interface icons into local SVG files. |
 | `scripts/effects.mjs`, `scripts/moments.mjs` | Deal shader grounds for tech, gaming and software pages, and the moments for every kind. |
-| `scripts/gate.mjs`, `scripts/copy-lint.mjs` | The finish gate (also a Stop hook) and the copy linter it runs. |
+| `scripts/gate.mjs`, `scripts/copy-lint.mjs` | The finish gate (run by hand in this fork) and the copy linter it runs. |
 | `scripts/consistency.mjs` | The checker: renders the page in headless Chrome over HTTP at `1440`, `1024`, `820`, `768` and `390` and prints PASS, WARN or FAIL per rule. |
 | `scripts/perf.mjs`, `scripts/shoot.mjs` | Page weight and speed, and full-page and per-section screenshots. |
 
